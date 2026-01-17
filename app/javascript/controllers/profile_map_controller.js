@@ -4,7 +4,8 @@ export default class extends Controller {
   static targets = ["container", "listToggle"]
   static values = {
     token: String,
-    lists: Array
+    lists: Array,
+    focusedList: Number
   }
 
   connect() {
@@ -124,12 +125,17 @@ export default class extends Controller {
   }
 
   initializeLayers() {
+    const hasFocusedList = this.hasFocusedListValue && this.focusedListValue
+
     this.listsValue.forEach((list) => {
       const icon = list.icon || "circle"
       const color = list.color || "#4285F4"
       const iconKey = `${icon}-${color.replace('#', '')}`
       const sourceId = `list-${list.id}`
       const layerId = `list-layer-${list.id}`
+
+      // Determine initial visibility based on focused list
+      const isVisible = hasFocusedList ? (list.id === this.focusedListValue) : true
 
       // Create GeoJSON from places
       const geojson = {
@@ -162,7 +168,8 @@ export default class extends Controller {
           "icon-image": iconKey,
           "icon-size": 1,
           "icon-allow-overlap": true,
-          "icon-ignore-placement": true
+          "icon-ignore-placement": true,
+          "visibility": isVisible ? "visible" : "none"
         }
       })
 
@@ -204,8 +211,14 @@ export default class extends Controller {
   fitBounds() {
     const bounds = new mapboxgl.LngLatBounds()
     let hasPoints = false
+    const hasFocusedList = this.hasFocusedListValue && this.focusedListValue
 
     this.listsValue.forEach(list => {
+      // If there's a focused list, only include its places in bounds
+      if (hasFocusedList && list.id !== this.focusedListValue) {
+        return
+      }
+
       list.places.forEach(place => {
         if (place.latitude && place.longitude) {
           bounds.extend([parseFloat(place.longitude), parseFloat(place.latitude)])

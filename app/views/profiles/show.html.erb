@@ -1,5 +1,10 @@
-<% content_for :title, "@#{@user.username} - Remap" %>
-<% content_for :description, "#{@user.name || @user.username}'s saved places on Remap" %>
+<% if @focused_list %>
+  <% content_for :title, "#{@focused_list.name} by @#{@user.username} - Remap" %>
+  <% content_for :description, "#{@focused_list.name} - #{@focused_list.places_count} places saved by #{@user.name || @user.username} on Remap" %>
+<% else %>
+  <% content_for :title, "@#{@user.username} - Remap" %>
+  <% content_for :description, "#{@user.name || @user.username}'s saved places on Remap" %>
+<% end %>
 <% content_for :hide_footer, true %>
 <% content_for :hide_navbar, true if signed_in? && current_user == @user %>
 
@@ -18,7 +23,8 @@
 <div class="<%= signed_in? && current_user == @user ? 'h-dvh' : 'h-[calc(100dvh-3.5rem)]' %> flex flex-col overflow-hidden"
      data-controller="profile-map"
      data-profile-map-token-value="<%= @mapbox_token %>"
-     data-profile-map-lists-value="<%= @lists_json.to_json %>">
+     data-profile-map-lists-value="<%= @lists_json.to_json %>"
+     data-profile-map-focused-list-value="<%= @focused_list&.id %>">
 
   <%# === HEADER === %>
   <header class="flex-shrink-0 bg-white border-b border-warm-200 px-4 py-3">
@@ -83,17 +89,32 @@
     <div class="px-4 py-2 overflow-x-auto">
       <div class="flex gap-2 max-w-screen-xl mx-auto">
         <% @lists.each do |list| %>
-          <button type="button"
-                  class="list-chip flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-warm-100 hover:bg-warm-200 transition-colors whitespace-nowrap"
-                  data-action="click->profile-map#toggle"
-                  data-list-id="<%= list.id %>"
-                  data-active="true">
-            <span class="chip-icon flex-shrink-0">
-              <%= render "lists/icon", icon: list.effective_icon, color: list.color_hex, size: "w-4 h-4" %>
-            </span>
-            <span class="text-sm font-medium text-warm-700"><%= list.name %></span>
-            <span class="text-xs text-warm-400"><%= number_with_delimiter(list.places_count) %></span>
-          </button>
+          <% is_active = @focused_list ? (list.id == @focused_list.id) : true %>
+          <div class="flex items-center gap-1">
+            <button type="button"
+                    class="list-chip flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-warm-100 hover:bg-warm-200 transition-colors whitespace-nowrap"
+                    data-action="click->profile-map#toggle"
+                    data-list-id="<%= list.id %>"
+                    data-active="<%= is_active %>">
+              <span class="chip-icon flex-shrink-0">
+                <%= render "lists/icon", icon: list.effective_icon, color: list.color_hex, size: "w-4 h-4" %>
+              </span>
+              <span class="text-sm font-medium text-warm-700"><%= list.name %></span>
+              <span class="text-xs text-warm-400"><%= number_with_delimiter(list.places_count) %></span>
+            </button>
+            <% if signed_in? && current_user == @user %>
+              <button type="button"
+                      class="p-1.5 rounded-lg hover:bg-warm-200 transition-colors text-warm-400 hover:text-warm-600"
+                      data-controller="share"
+                      data-share-url-value="<%= profile_list_url(@user.username, list.slug) %>"
+                      data-action="click->share#copy"
+                      title="Share this list">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                </svg>
+              </button>
+            <% end %>
+          </div>
         <% end %>
       </div>
     </div>
