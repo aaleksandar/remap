@@ -11,6 +11,8 @@ class ProfilesController < ApplicationController
         id: list.id,
         name: list.name,
         slug: list.slug,
+        icon: list.effective_icon,
+        color: list.color_hex,
         places: list.places.map do |place|
           {
             id: place.id,

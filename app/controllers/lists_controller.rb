@@ -42,6 +42,6 @@ class ListsController < ApplicationController
   end
 
   def list_params
-    params.require(:list).permit(:name, :description, :public)
+    params.require(:list).permit(:name, :description, :public, :icon, :color)
   end
 end

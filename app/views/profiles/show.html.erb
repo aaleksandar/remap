@@ -79,43 +79,17 @@
   </div>
 
   <%# === LIST TOGGLES === %>
-  <%# Icon config matching Google Maps colors %>
-  <% icon_config = {
-    "Saved Places" => { icon: :star, color: "#FBBC04" },
-    "Starred Places" => { icon: :star, color: "#FBBC04" },
-    "Want to go" => { icon: :flag, color: "#34A853" },
-    "Favorite places" => { icon: :heart, color: "#EA4335" },
-    "Favorites" => { icon: :heart, color: "#EA4335" }
-  } %>
-  <% default_colors = %w[#4285F4 #9334E6 #FF6D01 #46BDC6 #7BAAF7 #F538A0] %>
-
   <footer class="flex-shrink-0 bg-white border-t border-warm-200">
     <div class="px-4 py-2 overflow-x-auto">
       <div class="flex gap-2 max-w-screen-xl mx-auto">
-        <% @lists.each_with_index do |list, i| %>
-          <% config = icon_config[list.name] || { icon: :circle, color: default_colors[i % default_colors.length] } %>
+        <% @lists.each do |list| %>
           <button type="button"
                   class="list-chip flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-warm-100 hover:bg-warm-200 transition-colors whitespace-nowrap"
                   data-action="click->profile-map#toggle"
                   data-list-id="<%= list.id %>"
                   data-active="true">
             <span class="chip-icon flex-shrink-0">
-              <% case config[:icon] %>
-              <% when :star %>
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="<%= config[:color] %>">
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                </svg>
-              <% when :flag %>
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="<%= config[:color] %>">
-                  <path d="M4 21V4h16l-4 6 4 6H6v5z"/>
-                </svg>
-              <% when :heart %>
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="<%= config[:color] %>">
-                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                </svg>
-              <% else %>
-                <span class="chip-dot w-3 h-3 rounded-full" style="background-color: <%= config[:color] %>"></span>
-              <% end %>
+              <%= render "lists/icon", icon: list.effective_icon, color: list.color_hex, size: "w-4 h-4" %>
             </span>
             <span class="text-sm font-medium text-warm-700"><%= list.name %></span>
             <span class="text-xs text-warm-400"><%= number_with_delimiter(list.places_count) %></span>

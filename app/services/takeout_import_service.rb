@@ -128,7 +128,8 @@ class TakeoutImportService
 
   def import_csv_rows(list, content)
     csv = CSV.parse(content, headers: true)
-    stats = { imported: 0, skipped_non_maps: 0 }
+    stats = { imported: 0, skipped_non_maps: 0, geocoded: 0 }
+    places_to_geocode = []
 
     csv.each do |row|
       title = row["Title"]
@@ -157,14 +158,34 @@ class TakeoutImportService
         place.save!
         @import.increment!(:imported_places)
         stats[:imported] += 1
+        places_to_geocode << place if place.google_maps_url.present? && !place.coordinates?
       elsif place.changed?
         place.save!
+        places_to_geocode << place if place.google_maps_url.present? && !place.coordinates?
       end
 
       @import.increment!(:total_places)
     end
 
+    # Geocode places that have Google Maps URLs but no coordinates
+    geocode_places(places_to_geocode, stats)
+
     stats
+  end
+
+  def geocode_places(places, stats)
+    return if places.empty?
+
+    begin
+      geocoder = GeocodingService.new
+      places.each do |place|
+        if geocoder.geocode_place(place)
+          stats[:geocoded] += 1
+        end
+      end
+    rescue GeocodingService::Error => e
+      @errors << "Geocoding unavailable: #{e.message}"
+    end
   end
 
   def extract_place_id(url)

@@ -30,6 +30,44 @@
           <%= f.text_area :description, rows: 3, class: "w-full px-4 py-3 border border-warm-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-shadow" %>
         </div>
 
+        <!-- Icon Selection -->
+        <div>
+          <label class="block text-sm font-medium text-warm-700 mb-3">Icon</label>
+          <div class="flex flex-wrap gap-2">
+            <% List::ICONS.each do |icon_name| %>
+              <label class="cursor-pointer">
+                <%= f.radio_button :icon, icon_name, class: "sr-only peer" %>
+                <span class="flex items-center justify-center w-12 h-12 rounded-lg border-2 border-warm-200 peer-checked:border-accent peer-checked:bg-accent/5 hover:border-warm-300 transition-colors">
+                  <%= render "lists/icon", icon: icon_name, color: @list.color_hex, size: "w-6 h-6" %>
+                </span>
+              </label>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Color Selection -->
+        <div>
+          <label class="block text-sm font-medium text-warm-700 mb-3">Color</label>
+          <div class="flex flex-wrap gap-2">
+            <% List::COLORS.each do |color_name, color_hex| %>
+              <label class="cursor-pointer">
+                <%= f.radio_button :color, color_name, class: "sr-only peer" %>
+                <span class="flex items-center justify-center w-10 h-10 rounded-full border-2 border-transparent peer-checked:border-warm-900 peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-warm-900 hover:scale-110 transition-transform" style="background-color: <%= color_hex %>;">
+                </span>
+              </label>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="pt-4 border-t border-warm-100">
+          <label class="block text-sm font-medium text-warm-700 mb-3">Preview</label>
+          <div class="flex items-center gap-3 p-3 bg-warm-50 rounded-lg">
+            <%= render "lists/icon", icon: @list.effective_icon, color: @list.color_hex, size: "w-6 h-6" %>
+            <span class="font-medium text-warm-900"><%= @list.name %></span>
+          </div>
+        </div>
+
         <div class="flex items-center gap-3">
           <%= f.check_box :public, class: "w-4 h-4 text-accent border-warm-300 rounded focus:ring-accent" %>
           <%= f.label :public, "Make this list public", class: "text-sm text-warm-700" %>

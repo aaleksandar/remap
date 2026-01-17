@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_12_140627) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_17_221847) do
   create_table "imports", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "error_messages"
@@ -26,8 +26,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_12_140627) do
   end
 
   create_table "lists", force: :cascade do |t|
+    t.string "color"
     t.datetime "created_at", null: false
     t.text "description"
+    t.string "icon"
     t.string "name", null: false
     t.integer "places_count", default: 0, null: false
     t.boolean "public", default: false, null: false
