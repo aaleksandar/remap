@@ -1,6 +1,7 @@
 <% content_for :title, "@#{@user.username} - Remap" %>
 <% content_for :description, "#{@user.name || @user.username}'s saved places on Remap" %>
 <% content_for :hide_footer, true %>
+<% content_for :hide_navbar, true if signed_in? && current_user == @user %>
 
 <% content_for :head do %>
   <link href="https://api.mapbox.com/mapbox-gl-js/v3.3.0/mapbox-gl.css" rel="stylesheet">
@@ -13,8 +14,8 @@
   </style>
 <% end %>
 
-<%# Main container: full viewport height minus navbar (3.5rem = 56px) %>
-<div class="h-[calc(100dvh-3.5rem)] flex flex-col overflow-hidden"
+<%# Main container: full viewport height (minus navbar if viewing someone else's profile) %>
+<div class="<%= signed_in? && current_user == @user ? 'h-dvh' : 'h-[calc(100dvh-3.5rem)]' %> flex flex-col overflow-hidden"
      data-controller="profile-map"
      data-profile-map-token-value="<%= @mapbox_token %>"
      data-profile-map-lists-value="<%= @lists_json.to_json %>">
@@ -46,7 +47,7 @@
         <p class="text-sm text-warm-500 truncate">@<%= @user.username %></p>
       </div>
 
-      <%# Stats & Sign out %>
+      <%# Stats, Share & Sign out %>
       <div class="flex items-center gap-4">
         <div class="flex gap-4 text-center">
           <div>
@@ -58,8 +59,15 @@
             <p class="text-xs text-warm-500">places</p>
           </div>
         </div>
-        <% if signed_in? %>
-          <%= button_to "Sign out", signout_path, method: :delete, class: "text-sm text-warm-500 hover:text-warm-700 transition-colors" %>
+        <% if signed_in? && current_user == @user %>
+          <div data-controller="share" data-share-url-value="<%= profile_url(@user.username) %>">
+            <button type="button" data-action="click->share#copy" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent text-white text-sm font-medium rounded-lg hover:bg-accent-hover transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+              </svg>
+              Share
+            </button>
+          </div>
         <% end %>
       </div>
     </div>

@@ -12,6 +12,12 @@ class SettingsController < ApplicationController
     end
   end
 
+  def destroy
+    current_user.destroy
+    reset_session
+    redirect_to root_path, notice: "Your account and all data have been deleted."
+  end
+
   private
 
   def user_params

@@ -27,11 +27,11 @@
   <body class="h-full bg-warm-50 text-warm-900 antialiased" style="font-family: 'Inter', system-ui, sans-serif;">
     <%= render "shared/flash" %>
 
-    <% if signed_in? %>
+    <% if signed_in? && !content_for?(:hide_navbar) %>
       <%= render "shared/navbar" %>
     <% end %>
 
-    <main class="<%= signed_in? ? 'pt-16' : '' %> min-h-screen flex flex-col">
+    <main class="<%= signed_in? && !content_for?(:hide_navbar) ? 'pt-16' : '' %> min-h-screen flex flex-col">
       <%= yield %>
     </main>
 

@@ -25,7 +25,7 @@ Rails.application.routes.draw do
   end
 
   # Settings
-  resource :settings, only: [:show, :update]
+  resource :settings, only: [:show, :update, :destroy]
 
   # Public profiles (must be last - catch-all for usernames)
   get ":username", to: "profiles#show", as: :profile, constraints: { username: /[a-z0-9_]+/ }

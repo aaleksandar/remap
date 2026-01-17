@@ -47,6 +47,18 @@ export default class extends Controller {
     })
 
     this.map.addControl(new mapboxgl.NavigationControl(), "top-right")
+
+    // Add geolocation control for "locate me" functionality
+    this.geolocateControl = new mapboxgl.GeolocateControl({
+      positionOptions: {
+        enableHighAccuracy: true
+      },
+      trackUserLocation: false,
+      showUserHeading: false,
+      showUserLocation: true
+    })
+    this.map.addControl(this.geolocateControl, "top-right")
+
     this.map.addControl(new mapboxgl.AttributionControl({ compact: true }), "bottom-right")
 
     this.map.on("load", async () => {
