@@ -5,6 +5,8 @@ Rails.application.routes.draw do
   # Static pages
   root "pages#home"
   get "about", to: "pages#about"
+  get "privacy", to: "pages#privacy"
+  get "terms", to: "pages#terms"
 
   # Authentication (OmniAuth)
   get "/auth/:provider/callback", to: "sessions#create"
