@@ -1,1 +1,85 @@
 @import "tailwindcss";
+
+/* Warm Design System */
+@theme {
+  --color-warm-50: #FAFAF8;
+  --color-warm-100: #F5F5F0;
+  --color-warm-200: #E8E8E0;
+  --color-warm-300: #D4D4C8;
+  --color-warm-400: #A3A396;
+  --color-warm-500: #737368;
+  --color-warm-600: #52524A;
+  --color-warm-700: #3D3D37;
+  --color-warm-800: #292924;
+  --color-warm-900: #1C1917;
+
+  /* Terracotta accent */
+  --color-accent: #C2410C;
+  --color-accent-hover: #9A3412;
+  --color-accent-light: #FFF7ED;
+}
+
+/* Smooth shadows */
+.shadow-soft {
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.04), 0 4px 12px rgba(28, 25, 23, 0.06);
+}
+
+.shadow-soft-lg {
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04), 0 8px 24px rgba(28, 25, 23, 0.08);
+}
+
+/* Card hover lift */
+.hover-lift {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(28, 25, 23, 0.08), 0 12px 32px rgba(28, 25, 23, 0.1);
+}
+
+/* Accent button */
+.btn-accent {
+  background-color: var(--color-accent);
+  color: white;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-accent:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.btn-accent:active {
+  transform: scale(0.98);
+}
+
+/* Profile preview card */
+.profile-preview {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.profile-preview-map {
+  background: linear-gradient(135deg, #E8E8E0 0%, #D4D4C8 100%);
+  position: relative;
+}
+
+.profile-preview-map::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 L35 15 L30 12 L25 15 Z' fill='%23C2410C' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: 80px 80px;
+  opacity: 0.3;
+}
+
+/* Map marker pulse */
+@keyframes marker-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+.marker-dot {
+  animation: marker-pulse 2s ease-in-out infinite;
+}

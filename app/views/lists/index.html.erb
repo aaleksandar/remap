@@ -3,8 +3,8 @@
 <div class="flex-1">
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
     <div class="mb-8">
-      <h1 class="text-2xl font-bold mb-2">Your Lists</h1>
-      <p class="text-stone-600"><%= @lists.count %> lists</p>
+      <h1 class="text-2xl font-bold text-warm-900 mb-2">Your Lists</h1>
+      <p class="text-warm-600"><%= @lists.count %> lists</p>
     </div>
 
     <% if @lists.any? %>
@@ -14,10 +14,10 @@
         <% end %>
       </div>
     <% else %>
-      <div class="text-center py-12 bg-white border border-stone-200 rounded-lg">
-        <h3 class="font-bold mb-2">No lists yet</h3>
-        <p class="text-stone-600 mb-4">Import your Google Takeout to get started</p>
-        <%= link_to "Import Places", new_import_path, class: "inline-flex items-center gap-2 bg-stone-900 text-white px-6 py-3 rounded-full font-medium hover:bg-stone-800 transition-colors" %>
+      <div class="text-center py-12 bg-white rounded-xl shadow-soft">
+        <h3 class="font-semibold text-warm-900 mb-2">No lists yet</h3>
+        <p class="text-warm-600 mb-6">Import your Google Takeout to get started</p>
+        <%= link_to "Import Places", new_import_path, class: "btn-accent inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium" %>
       </div>
     <% end %>
   </div>

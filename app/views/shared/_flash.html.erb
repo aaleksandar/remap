@@ -1,6 +1,6 @@
 <% flash.each do |type, message| %>
   <div class="fixed top-4 right-4 z-[60]" data-controller="flash">
-    <div class="<%= type == 'alert' ? 'bg-red-50 text-red-800 border-red-200' : 'bg-stone-900 text-white border-stone-900' %> px-4 py-3 rounded-lg shadow-lg border max-w-sm">
+    <div class="<%= type == 'alert' ? 'bg-red-50 text-red-800 border-red-200' : 'bg-warm-900 text-white border-warm-900' %> px-4 py-3 rounded-lg shadow-soft-lg border max-w-sm">
       <div class="flex items-center justify-between gap-4">
         <p class="text-sm"><%= message %></p>
         <button type="button" data-action="click->flash#dismiss" class="text-current opacity-50 hover:opacity-100 transition-opacity">
