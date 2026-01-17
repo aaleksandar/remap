@@ -1,0 +1,52 @@
+<% content_for :title, "#{@list.name} by @#{@user.username} - Hypermaps" %>
+<% content_for :description, "#{@list.name} - #{@list.places_count} places saved by #{@user.name || @user.username}" %>
+
+<div class="flex-1">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <%= link_to profile_path(@user.username), class: "text-sm text-stone-500 hover:text-stone-700 transition-colors" do %>
+        <span style="font-family: 'JetBrains Mono', monospace;">@<%= @user.username %></span>
+      <% end %>
+      <h1 class="text-2xl font-bold mt-4 mb-2"><%= @list.name %></h1>
+      <p class="text-stone-600"><%= @list.places_count %> places</p>
+      <% if @list.description.present? %>
+        <p class="text-stone-600 mt-2"><%= @list.description %></p>
+      <% end %>
+    </div>
+
+    <!-- Places -->
+    <% if @places.any? %>
+      <div class="bg-white border border-stone-200 rounded-lg divide-y divide-stone-200">
+        <% @places.each do |place| %>
+          <div class="p-4">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex-1 min-w-0">
+                <h3 class="font-medium mb-1"><%= place.title %></h3>
+                <% if place.address.present? %>
+                  <p class="text-sm text-stone-500 truncate"><%= place.address %></p>
+                <% end %>
+                <% if place.note.present? %>
+                  <p class="text-sm text-stone-600 mt-2"><%= place.note %></p>
+                <% end %>
+              </div>
+              <% if place.google_maps_link %>
+                <%= link_to place.google_maps_link, target: "_blank", rel: "noopener",
+                    class: "flex-shrink-0 p-2 text-stone-400 hover:text-stone-600 transition-colors",
+                    title: "Open in Google Maps" do %>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                  </svg>
+                <% end %>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="text-center py-12 bg-white border border-stone-200 rounded-lg">
+        <p class="text-stone-600">No places in this list</p>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,47 @@
+<% content_for :title, "About - Hypermaps" %>
+
+<div class="flex-1 flex items-center justify-center px-4 py-16">
+  <div class="max-w-2xl mx-auto">
+    <h1 class="text-3xl font-bold mb-8" style="font-family: 'JetBrains Mono', monospace;">About Hypermaps</h1>
+
+    <div class="prose prose-stone">
+      <p class="text-lg text-stone-600 mb-6">
+        Hypermaps makes it easy to share your favorite places with friends.
+      </p>
+
+      <p class="text-stone-600 mb-6">
+        We all save places on Google Maps - that perfect coffee shop, the restaurant you want to try, the hidden gem you found while traveling. But sharing those places? That's harder than it should be.
+      </p>
+
+      <p class="text-stone-600 mb-6">
+        Hypermaps lets you import your saved places from Google Takeout and create a shareable profile. Choose which lists to make public, and share your discoveries with the world.
+      </p>
+
+      <h2 class="text-xl font-bold mt-12 mb-4">How it works</h2>
+
+      <ol class="text-stone-600 space-y-3 mb-6">
+        <li><strong>Export your data</strong> from Google Takeout (Maps > Saved places)</li>
+        <li><strong>Upload the JSON files</strong> to Hypermaps</li>
+        <li><strong>Choose which lists</strong> to make public</li>
+        <li><strong>Share your profile</strong> link with friends</li>
+      </ol>
+
+      <h2 class="text-xl font-bold mt-12 mb-4">Privacy</h2>
+
+      <p class="text-stone-600 mb-6">
+        Your data belongs to you. All lists are private by default - you choose what to share. We don't sell your data or show ads.
+      </p>
+    </div>
+
+    <div class="mt-12">
+      <% if signed_in? %>
+        <%= link_to "Go to Dashboard", dashboard_path, class: "inline-flex items-center gap-2 bg-stone-900 text-white px-6 py-3 rounded-full font-medium hover:bg-stone-800 transition-colors" %>
+      <% else %>
+        <%= button_to "/auth/google_oauth2", method: :post, data: { turbo: false },
+            class: "inline-flex items-center gap-2 bg-stone-900 text-white px-6 py-3 rounded-full font-medium hover:bg-stone-800 transition-colors" do %>
+          Get Started
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

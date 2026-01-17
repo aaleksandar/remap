@@ -1,0 +1,39 @@
+class User < ApplicationRecord
+  has_many :lists, dependent: :destroy
+  has_many :places, through: :lists
+  has_many :imports, dependent: :destroy
+
+  validates :email, presence: true, uniqueness: true
+  validates :username, presence: true, uniqueness: true,
+            format: { with: /\A[a-z0-9_]+\z/, message: "only allows lowercase letters, numbers, and underscores" }
+  validates :uid, presence: true
+  validates :provider, presence: true
+
+  def self.from_omniauth(auth)
+    where(provider: auth.provider, uid: auth.uid).first_or_initialize.tap do |user|
+      user.email = auth.info.email
+      user.name = auth.info.name
+      user.avatar_url = auth.info.image
+      user.username ||= generate_username(auth.info.email)
+      user.google_token = auth.credentials.token
+      user.google_refresh_token = auth.credentials.refresh_token
+      user.save!
+    end
+  end
+
+  def self.generate_username(email)
+    base = email.split("@").first.downcase.gsub(/[^a-z0-9_]/, "")
+    base = "user" if base.blank?
+    username = base
+    counter = 1
+    while exists?(username: username)
+      username = "#{base}#{counter}"
+      counter += 1
+    end
+    username
+  end
+
+  def public_lists
+    lists.where(public: true)
+  end
+end
