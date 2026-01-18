@@ -18,9 +18,12 @@ Avo.configure do |config|
   end
 
   ## == Authentication ==
-  config.current_user_method = :current_user
+  config.current_user_method do
+    User.find_by(id: session[:user_id]) if session[:user_id]
+  end
   config.authenticate_with do
-    redirect_to main_app.root_path unless current_user&.admin?
+    user = User.find_by(id: session[:user_id]) if session[:user_id]
+    redirect_to main_app.root_path unless user&.admin?
   end
 
   ## == Authorization ==
