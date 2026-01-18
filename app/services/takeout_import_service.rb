@@ -12,22 +12,37 @@ class TakeoutImportService
     "Want to go.csv" => "want_to_go"
   }.freeze
 
+  # How often to update progress in DB (every N rows)
+  PROGRESS_UPDATE_INTERVAL = 25
+
   def initialize(user, import)
     @user = user
     @import = import
     @errors = []
+    @total_rows_processed = 0
   end
 
   def call(uploaded_files)
-    @import.update!(total_files: uploaded_files.count, processed_files: 0)
+    # Count total rows upfront for accurate progress
+    total_rows = count_total_rows(uploaded_files)
+
+    @import.update!(
+      status: "processing",
+      total_files: uploaded_files.count,
+      total_rows: total_rows,
+      processed_rows: 0
+    )
 
     uploaded_files.each_with_index do |file, index|
+      @import.update!(current_file: file.original_filename, processed_files: index)
       process_file(file)
       @import.update!(processed_files: index + 1)
     end
 
     @import.update!(
       status: "completed",
+      current_file: nil,
+      processed_rows: total_rows,
       error_messages: @errors.any? ? @errors.join("\n") : nil
     )
 
@@ -38,6 +53,37 @@ class TakeoutImportService
   end
 
   private
+
+  def count_total_rows(files)
+    total = 0
+    files.each do |file|
+      content = file.read
+      file.rewind if file.respond_to?(:rewind)
+
+      extension = File.extname(file.original_filename).downcase
+      case extension
+      when ".csv"
+        # Count CSV rows (excluding header)
+        total += content.lines.count - 1
+      when ".json"
+        # Count features in JSON
+        begin
+          data = JSON.parse(content)
+          total += (data["features"] || []).count
+        rescue JSON::ParserError
+          # Will be handled during actual processing
+        end
+      end
+    end
+    [total, 1].max # At least 1 to avoid division by zero
+  end
+
+  def increment_progress
+    @total_rows_processed += 1
+    if (@total_rows_processed % PROGRESS_UPDATE_INTERVAL).zero?
+      @import.update_column(:processed_rows, @total_rows_processed)
+    end
+  end
 
   def process_file(file)
     filename = file.original_filename
@@ -97,6 +143,7 @@ class TakeoutImportService
       longitude = coords[0]
       latitude = coords[1]
 
+      # Find existing place by google_maps_url or create new
       google_maps_url = props["google_maps_url"]
 
       place = if google_maps_url.present?
@@ -122,6 +169,7 @@ class TakeoutImportService
       end
 
       @import.increment!(:total_places)
+      increment_progress
     end
   end
 
@@ -129,7 +177,7 @@ class TakeoutImportService
     csv = CSV.parse(content, headers: true)
     stats = { imported: 0, skipped_non_maps: 0, geocoded: 0 }
 
-    # First pass: collect valid rows and URLs for batch processing
+    # First pass: collect all valid rows and URLs for batch processing
     valid_rows = []
     urls_to_decode = []
 
@@ -137,10 +185,14 @@ class TakeoutImportService
       title = row["Title"]
       google_maps_url = row["URL"]
 
-      next if title.blank?
+      if title.blank?
+        increment_progress
+        next
+      end
 
       if google_maps_url.present? && !google_maps_url.include?("google.com/maps")
         stats[:skipped_non_maps] += 1
+        increment_progress
         next
       end
 
@@ -148,7 +200,7 @@ class TakeoutImportService
       urls_to_decode << google_maps_url if google_maps_url.present?
     end
 
-    # Batch decode all URLs at once (single Python call)
+    # Batch decode all URLs at once (single Python call - much faster!)
     coords_by_url = S2Geometry.batch_extract_from_urls(urls_to_decode)
 
     # Second pass: create places with decoded coordinates
@@ -183,6 +235,7 @@ class TakeoutImportService
       end
 
       @import.increment!(:total_places)
+      increment_progress
     end
 
     stats
