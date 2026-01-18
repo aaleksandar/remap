@@ -1,2 +1,8 @@
 <%= turbo_stream.remove dom_id(@list) %>
 <%= turbo_stream.update "flash", partial: "shared/flash" %>
+<%= turbo_stream.replace "dashboard_stats", partial: "dashboard/stats",
+    locals: {
+      user: current_user,
+      total_places: current_user.lists.joins(:places).count,
+      lists_count: current_user.lists.count
+    } %>
