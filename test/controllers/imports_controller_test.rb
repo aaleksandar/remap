@@ -32,10 +32,10 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
       post imports_path, params: { files: [file] }
     end
 
-    assert_redirected_to dashboard_path
+    import = Import.last
+    assert_redirected_to import_path(import)
     follow_redirect!
 
-    import = Import.last
     assert_equal "pending", import.status
     assert_equal 1, import.total_files
     assert import.files.attached?
@@ -72,7 +72,9 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     file = fixture_file_upload("valid_places.csv", "text/csv")
 
     post imports_path, params: { files: [file] }
-    assert_redirected_to dashboard_path
+
+    import = Import.last
+    assert_redirected_to import_path(import)
 
     follow_redirect!
     assert_match /Import started/i, flash[:notice]

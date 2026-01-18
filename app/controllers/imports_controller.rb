@@ -22,7 +22,7 @@ class ImportsController < ApplicationController
     @import.files.attach(files)
     ImportJob.perform_later(@import.id)
 
-    redirect_to dashboard_path, notice: "Import started! You can continue using the app while we process your files."
+    redirect_to import_path(@import), notice: "Import started! This page will update automatically."
   rescue StandardError => e
     Rails.logger.error "Import failed: #{e.message}"
     redirect_to new_import_path, alert: "Import failed: #{e.message}"
