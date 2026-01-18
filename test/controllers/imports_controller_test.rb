@@ -221,11 +221,11 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "rejects too many files" do
-    files = 11.times.map { fixture_file_upload("valid_places.csv", "text/csv") }
+    files = 101.times.map { fixture_file_upload("valid_places.csv", "text/csv") }
 
     post imports_path, params: { files: files }
 
     assert_redirected_to new_import_path
-    assert_match /Maximum 10 files/i, flash[:alert]
+    assert_match /Maximum 100 files/i, flash[:alert]
   end
 end

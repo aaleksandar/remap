@@ -2,7 +2,7 @@ class ImportsController < ApplicationController
   before_action :authenticate_user!
 
   MAX_FILE_SIZE = 50.megabytes
-  MAX_FILES = 10
+  MAX_FILES = 100
   ALLOWED_CONTENT_TYPES = %w[application/json text/csv text/plain].freeze
   ALLOWED_EXTENSIONS = %w[.json .csv].freeze
 
