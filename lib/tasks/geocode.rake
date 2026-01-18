@@ -1,7 +1,8 @@
 namespace :geocode do
   desc "Extract coordinates for places missing them using S2 Geometry (free, no API needed)"
   task places: :environment do
-    total = Place.where(latitude: nil).where.not(google_maps_url: nil).count
+    places = Place.where(latitude: nil).where.not(google_maps_url: nil)
+    total = places.count
     puts "Found #{total} places to geocode"
 
     if total == 0
@@ -11,23 +12,30 @@ namespace :geocode do
 
     geocoded = 0
     failed = 0
+    batch_size = 500
 
-    Place.where(latitude: nil).where.not(google_maps_url: nil).find_each.with_index do |place, index|
-      coords = S2Geometry.extract_from_google_maps_url(place.google_maps_url)
+    # Process in batches for efficient S2 decoding
+    places.find_in_batches(batch_size: batch_size).with_index do |batch, batch_index|
+      # Batch decode all URLs at once
+      urls = batch.map(&:google_maps_url)
+      coords_by_url = S2Geometry.batch_extract_from_urls(urls)
 
-      if coords
-        place.update!(latitude: coords[0], longitude: coords[1])
-        geocoded += 1
-        print "."
-      else
-        failed += 1
-        print "x"
+      batch.each do |place|
+        coords = coords_by_url[place.google_maps_url]
+
+        if coords
+          place.update!(latitude: coords[0], longitude: coords[1])
+          geocoded += 1
+          print "."
+        else
+          failed += 1
+          print "x"
+        end
       end
 
-      # Progress update every 100
-      if (index + 1) % 100 == 0
-        puts " [#{index + 1}/#{total}] (geocoded: #{geocoded}, failed: #{failed})"
-      end
+      processed = (batch_index + 1) * batch_size
+      processed = [processed, total].min
+      puts " [#{processed}/#{total}] (geocoded: #{geocoded}, failed: #{failed})"
     end
 
     puts
