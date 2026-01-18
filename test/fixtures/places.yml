@@ -1,0 +1,42 @@
+# Test places - Visible list (favorites)
+coffee_shop:
+  list: favorites
+  title: Best Coffee Shop
+  address: 123 Main St
+  latitude: 37.7749
+  longitude: -122.4194
+  google_maps_url: https://www.google.com/maps/place/Best+Coffee+Shop/data=!4m2!3m1!1s0x123:0xabc
+
+restaurant:
+  list: favorites
+  title: Great Restaurant
+  address: 456 Oak Ave
+  latitude: 37.7850
+  longitude: -122.4094
+  google_maps_url: https://www.google.com/maps/place/Great+Restaurant/data=!4m2!3m1!1s0x456:0xdef
+
+# Test places - Visible list (want_to_go)
+park:
+  list: want_to_go
+  title: Central Park
+  address: 789 Park Way
+  latitude: 40.7829
+  longitude: -73.9654
+  google_maps_url: https://www.google.com/maps/place/Central+Park/data=!4m2!3m1!1s0x789:0xghi
+
+# Test places - Hidden list (private_list)
+secret_spot:
+  list: private_list
+  title: Secret Spot
+  address: 999 Hidden Lane
+  latitude: 34.0522
+  longitude: -118.2437
+  google_maps_url: https://www.google.com/maps/place/Secret+Spot/data=!4m2!3m1!1s0x999:0xjkl
+
+private_cafe:
+  list: private_list
+  title: Private Cafe
+  address: 111 Secret St
+  latitude: 34.0622
+  longitude: -118.2537
+  google_maps_url: https://www.google.com/maps/place/Private+Cafe/data=!4m2!3m1!1s0x111:0xmno

@@ -1,0 +1,28 @@
+# Test lists
+favorites:
+  user: one
+  name: Favorite places
+  slug: favorite-places
+  public: true
+  source_type: favorite
+  icon: heart
+  color: red
+  places_count: 2
+
+want_to_go:
+  user: one
+  name: Want to go
+  slug: want-to-go
+  public: true
+  source_type: want_to_go
+  icon: flag
+  color: green
+  places_count: 1
+
+private_list:
+  user: one
+  name: Private List
+  slug: private-list
+  public: false
+  source_type: custom
+  places_count: 2

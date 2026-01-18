@@ -1,0 +1,33 @@
+# Test imports
+pending_import:
+  user: one
+  status: pending
+  total_files: 1
+  processed_files: 0
+  imported_places: 0
+  total_places: 0
+
+processing_import:
+  user: one
+  status: processing
+  total_files: 2
+  processed_files: 1
+  imported_places: 5
+  total_places: 5
+
+completed_import:
+  user: one
+  status: completed
+  total_files: 1
+  processed_files: 1
+  imported_places: 10
+  total_places: 10
+
+failed_import:
+  user: two
+  status: failed
+  total_files: 1
+  processed_files: 0
+  imported_places: 0
+  total_places: 0
+  error_messages: "Something went wrong"

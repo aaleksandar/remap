@@ -6,16 +6,23 @@ class ImportsController < ApplicationController
   end
 
   def create
-    @import = current_user.imports.create!
+    files = params[:files]&.reject(&:blank?)
 
-    if params[:files].present? && params[:files].reject(&:blank?).any?
-      files = params[:files].reject(&:blank?)
-      TakeoutImportService.new(current_user, @import).call(files)
-      redirect_to import_path(@import), notice: "Import completed successfully!"
-    else
-      @import.update!(status: "failed", error_messages: "No files selected")
+    if files.blank?
       redirect_to new_import_path, alert: "Please select files to import."
+      return
     end
+
+    @import = current_user.imports.create!(
+      status: "pending",
+      total_files: files.count
+    )
+
+    # Attach files and queue background job
+    @import.files.attach(files)
+    ImportJob.perform_later(@import.id)
+
+    redirect_to import_path(@import), notice: "Import started! This may take a few minutes."
   rescue StandardError => e
     Rails.logger.error "Import failed: #{e.message}"
     redirect_to new_import_path, alert: "Import failed: #{e.message}"

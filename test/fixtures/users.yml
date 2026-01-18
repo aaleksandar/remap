@@ -1,0 +1,14 @@
+# Test users
+one:
+  email: user1@example.com
+  name: Test User One
+  username: testuser1
+  provider: google_oauth2
+  uid: "123456789"
+
+two:
+  email: user2@example.com
+  name: Test User Two
+  username: testuser2
+  provider: google_oauth2
+  uid: "987654321"

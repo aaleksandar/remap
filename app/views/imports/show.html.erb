@@ -1,14 +1,21 @@
 <% content_for :title, "Import Results - Remap" %>
 
+<%# Auto-refresh while pending or processing %>
+<% if @import.pending? || @import.processing? %>
+  <% content_for :head do %>
+    <meta http-equiv="refresh" content="3">
+  <% end %>
+<% end %>
+
 <div class="flex-1">
   <div class="max-w-2xl mx-auto px-4 sm:px-6 py-8">
     <div class="mb-8">
-      <%= link_to "Back to Dashboard", dashboard_path, class: "text-sm text-stone-500 hover:text-stone-700 transition-colors" %>
-      <h1 class="text-2xl font-bold mt-4">Import Results</h1>
+      <%= link_to "Back to Dashboard", dashboard_path, class: "text-sm text-warm-500 hover:text-warm-700 transition-colors" %>
+      <h1 class="text-2xl font-bold text-warm-900 mt-4">Import Results</h1>
     </div>
 
     <!-- Status Card -->
-    <div class="bg-white border border-stone-200 rounded-lg p-6 mb-8">
+    <div class="bg-white rounded-xl shadow-soft p-6 mb-8">
       <div class="flex items-center gap-4 mb-6">
         <% case @import.status %>
         <% when "completed" %>
@@ -18,8 +25,8 @@
             </svg>
           </div>
           <div>
-            <h2 class="font-bold text-lg">Import Complete</h2>
-            <p class="text-stone-600">Your places have been imported</p>
+            <h2 class="font-bold text-lg text-warm-900">Import Complete</h2>
+            <p class="text-warm-600">Your places have been imported</p>
           </div>
         <% when "failed" %>
           <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
@@ -29,45 +36,61 @@
           </div>
           <div>
             <h2 class="font-bold text-lg text-red-600">Import Failed</h2>
-            <p class="text-stone-600">Something went wrong</p>
+            <p class="text-warm-600">Something went wrong</p>
           </div>
         <% when "processing" %>
-          <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
-            <svg class="w-6 h-6 text-blue-600 animate-spin" fill="none" viewBox="0 0 24 24">
+          <div class="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center">
+            <svg class="w-6 h-6 text-accent animate-spin" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
           </div>
           <div>
-            <h2 class="font-bold text-lg">Processing...</h2>
-            <p class="text-stone-600">Please wait while we import your places</p>
+            <h2 class="font-bold text-lg text-warm-900">Processing...</h2>
+            <p class="text-warm-600">Please wait while we import your places</p>
           </div>
         <% else %>
-          <div class="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center">
-            <svg class="w-6 h-6 text-stone-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div class="w-12 h-12 rounded-full bg-warm-100 flex items-center justify-center">
+            <svg class="w-6 h-6 text-warm-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
             </svg>
           </div>
           <div>
-            <h2 class="font-bold text-lg">Pending</h2>
-            <p class="text-stone-600">Import is queued</p>
+            <h2 class="font-bold text-lg text-warm-900">Queued</h2>
+            <p class="text-warm-600">Your import will start shortly...</p>
           </div>
         <% end %>
       </div>
 
+      <% if @import.pending? || @import.processing? %>
+        <!-- Progress bar -->
+        <div class="mb-6">
+          <div class="h-2 bg-warm-100 rounded-full overflow-hidden">
+            <div class="h-full bg-accent transition-all duration-500 rounded-full" style="width: <%= @import.progress_percentage %>%"></div>
+          </div>
+          <p class="text-xs text-warm-500 mt-2 text-center">
+            <% if @import.pending? %>
+              Starting import...
+            <% else %>
+              Processing file <%= @import.processed_files + 1 %> of <%= @import.total_files %>
+            <% end %>
+          </p>
+        </div>
+      <% end %>
+
       <!-- Stats -->
-      <div class="grid grid-cols-3 gap-4 py-4 border-t border-stone-200">
+      <div class="grid grid-cols-3 gap-4 py-4 border-t border-warm-100">
         <div class="text-center">
-          <p class="text-2xl font-bold" style="font-family: 'JetBrains Mono', monospace;"><%= @import.processed_files %>/<%= @import.total_files %></p>
-          <p class="text-sm text-stone-500">Files processed</p>
+          <p class="text-2xl font-bold text-warm-900"><%= @import.processed_files %>/<%= @import.total_files %></p>
+          <p class="text-sm text-warm-500">Files processed</p>
         </div>
         <div class="text-center">
-          <p class="text-2xl font-bold" style="font-family: 'JetBrains Mono', monospace;"><%= @import.imported_places %></p>
-          <p class="text-sm text-stone-500">Places imported</p>
+          <p class="text-2xl font-bold text-warm-900"><%= @import.imported_places %></p>
+          <p class="text-sm text-warm-500">Places imported</p>
         </div>
         <div class="text-center">
-          <p class="text-2xl font-bold" style="font-family: 'JetBrains Mono', monospace;"><%= @import.total_places %></p>
-          <p class="text-sm text-stone-500">Total places</p>
+          <p class="text-2xl font-bold text-warm-900"><%= @import.total_places %></p>
+          <p class="text-sm text-warm-500">Total places</p>
         </div>
       </div>
 
@@ -81,8 +104,17 @@
 
     <!-- Actions -->
     <div class="flex items-center gap-4">
-      <%= link_to "View Lists", lists_path, class: "inline-flex items-center gap-2 bg-stone-900 text-white px-6 py-3 rounded-full font-medium hover:bg-stone-800 transition-colors" %>
-      <%= link_to "Import More", new_import_path, class: "inline-flex items-center gap-2 px-6 py-3 border border-stone-300 rounded-full font-medium hover:bg-stone-50 transition-colors" %>
+      <% if @import.completed? || @import.failed? %>
+        <%= link_to "View Lists", lists_path, class: "btn-accent px-6 py-3 rounded-lg font-medium" %>
+        <%= link_to "Import More", new_import_path, class: "px-6 py-3 border border-warm-300 rounded-lg font-medium hover:bg-warm-50 transition-colors" %>
+      <% else %>
+        <p class="text-warm-500 text-sm">
+          <svg class="w-4 h-4 inline-block mr-1 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+          </svg>
+          This page will automatically update. You can safely navigate away and come back later.
+        </p>
+      <% end %>
     </div>
   </div>
 </div>
