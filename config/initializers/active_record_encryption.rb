@@ -14,10 +14,15 @@ Rails.application.configure do
     config.active_record.encryption.primary_key = "dev_primary_key_32_bytes_long!!"
     config.active_record.encryption.deterministic_key = "dev_deterministic_key_32_bytes!"
     config.active_record.encryption.key_derivation_salt = "dev_key_derivation_salt_value!!"
+  elsif ENV["SECRET_KEY_BASE_DUMMY"]
+    # Docker build phase - use dummy keys for asset precompilation
+    config.active_record.encryption.primary_key = "dummy_key_for_asset_precompile!!"
+    config.active_record.encryption.deterministic_key = "dummy_deterministic_key_build!!"
+    config.active_record.encryption.key_derivation_salt = "dummy_salt_for_asset_precompile"
   else
     # Production uses Rails credentials
-    config.active_record.encryption.primary_key = Rails.application.credentials.active_record_encryption[:primary_key]
-    config.active_record.encryption.deterministic_key = Rails.application.credentials.active_record_encryption[:deterministic_key]
-    config.active_record.encryption.key_derivation_salt = Rails.application.credentials.active_record_encryption[:key_derivation_salt]
+    config.active_record.encryption.primary_key = Rails.application.credentials.dig(:active_record_encryption, :primary_key)
+    config.active_record.encryption.deterministic_key = Rails.application.credentials.dig(:active_record_encryption, :deterministic_key)
+    config.active_record.encryption.key_derivation_salt = Rails.application.credentials.dig(:active_record_encryption, :key_derivation_salt)
   end
 end
