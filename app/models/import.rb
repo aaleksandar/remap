@@ -7,8 +7,10 @@ class Import < ApplicationRecord
 
   validates :status, presence: true, inclusion: { in: %w[pending processing completed failed] }
 
+  STALE_THRESHOLD = 1.hour
+
   scope :recent, -> { order(created_at: :desc) }
-  scope :active, -> { where(status: %w[pending processing]) }
+  scope :active, -> { where(status: %w[pending processing]).where("updated_at > ?", STALE_THRESHOLD.ago) }
 
   def pending?
     status == "pending"
@@ -27,7 +29,7 @@ class Import < ApplicationRecord
   end
 
   def active?
-    pending? || processing?
+    (pending? || processing?) && updated_at > STALE_THRESHOLD.ago
   end
 
   def progress_percentage
