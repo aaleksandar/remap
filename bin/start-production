@@ -1,6 +1,9 @@
 #!/bin/bash
 set -e
 
+# Prepare database (create if needed, run migrations)
+./bin/rails db:prepare
+
 # Start Solid Queue worker in background
 ./bin/jobs &
 
