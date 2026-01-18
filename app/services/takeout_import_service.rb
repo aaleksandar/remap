@@ -177,6 +177,10 @@ class TakeoutImportService
     csv = CSV.parse(content, headers: true)
     stats = { imported: 0, skipped_non_maps: 0, geocoded: 0 }
 
+    # First pass: collect all valid rows and URLs for batch processing
+    valid_rows = []
+    urls_to_decode = []
+
     csv.each do |row|
       title = row["Title"]
       google_maps_url = row["URL"]
@@ -192,14 +196,25 @@ class TakeoutImportService
         next
       end
 
+      valid_rows << row
+      urls_to_decode << google_maps_url if google_maps_url.present?
+    end
+
+    # Batch decode all URLs at once (single Python call - much faster!)
+    coords_by_url = S2Geometry.batch_extract_from_urls(urls_to_decode)
+
+    # Second pass: create places with decoded coordinates
+    valid_rows.each do |row|
+      title = row["Title"]
+      google_maps_url = row["URL"]
+
       place = if google_maps_url.present?
         list.places.find_or_initialize_by(google_maps_url: google_maps_url)
       else
         list.places.build
       end
 
-      # Extract coordinates from Google Maps URL using S2 geometry (free!)
-      coords = S2Geometry.extract_from_google_maps_url(google_maps_url) if google_maps_url.present?
+      coords = coords_by_url[google_maps_url]
 
       place.assign_attributes(
         title: title,
