@@ -8,14 +8,15 @@
 
         <div class="hidden sm:flex items-center gap-1">
           <%= link_to "Dashboard", dashboard_path, class: "text-sm text-warm-600 hover:text-warm-900 hover:bg-warm-100 px-3 py-2 rounded-lg transition-colors" %>
-          <%= link_to "Lists", lists_path, class: "text-sm text-warm-600 hover:text-warm-900 hover:bg-warm-100 px-3 py-2 rounded-lg transition-colors" %>
-          <%= link_to "Import", new_import_path, class: "text-sm text-warm-600 hover:text-warm-900 hover:bg-warm-100 px-3 py-2 rounded-lg transition-colors" %>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1">
         <%= link_to profile_path(current_user.username), class: "text-sm text-warm-600 hover:text-warm-900 hover:bg-warm-100 px-3 py-2 rounded-lg transition-colors" do %>
           @<%= current_user.username %>
+        <% end %>
+        <%= link_to settings_path, class: "text-sm text-warm-600 hover:text-warm-900 hover:bg-warm-100 px-3 py-2 rounded-lg transition-colors" do %>
+          Settings
         <% end %>
         <%= button_to "Sign out", signout_path, method: :delete, class: "text-sm text-warm-500 hover:text-warm-700 px-3 py-2 transition-colors" %>
       </div>

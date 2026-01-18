@@ -46,13 +46,22 @@ class Import < ApplicationRecord
   private
 
   def broadcast_progress
-    # Update the import show page status using morph to preserve animations
+    # Only update header when status actually changes (prevents spinner animation reset)
+    if saved_change_to_status?
+      broadcast_replace_to(
+        "import_#{id}",
+        target: "import_status_header",
+        partial: "imports/status_header",
+        locals: { import: self }
+      )
+    end
+
+    # Always update progress section
     broadcast_replace_to(
       "import_#{id}",
-      target: "import_status",
-      partial: "imports/status",
-      locals: { import: self },
-      method: :morph
+      target: "import_status_progress",
+      partial: "imports/status_progress",
+      locals: { import: self }
     )
 
     # Remove from dashboard active imports when no longer active

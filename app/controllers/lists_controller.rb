@@ -2,10 +2,6 @@ class ListsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_list, only: [:show, :edit, :update, :destroy, :toggle_visibility]
 
-  def index
-    @lists = current_user.lists.includes(:places).order(:name)
-  end
-
   def show
     @places = @list.places.order(:title)
   end
@@ -25,7 +21,7 @@ class ListsController < ApplicationController
     @list.destroy
 
     respond_to do |format|
-      format.html { redirect_to lists_path, notice: "List deleted." }
+      format.html { redirect_to dashboard_path, notice: "List deleted." }
       format.turbo_stream { flash.now[:notice] = "List deleted." }
     end
   end

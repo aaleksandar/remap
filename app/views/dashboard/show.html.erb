@@ -4,7 +4,7 @@
   <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
     <!-- Header -->
     <div class="mb-8">
-      <h1 class="text-2xl font-bold text-warm-900 mb-2">Welcome back, <%= current_user.name || current_user.username %></h1>
+      <h1 class="text-2xl font-bold text-warm-900 mb-1">Welcome back, <%= current_user.name || current_user.username %></h1>
       <p class="text-warm-600">
         <%= @total_places %> places across <%= @lists.count %> lists
       </p>
@@ -13,80 +13,39 @@
     <!-- Active Imports -->
     <%= render "imports/active_imports" %>
 
-    <!-- Quick Actions -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
-      <%= link_to new_import_path, class: "group p-5 bg-white rounded-xl shadow-soft hover-lift" do %>
-        <div class="flex items-center justify-between mb-3">
-          <div class="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center">
-            <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <!-- Lists -->
+    <% if @lists.any? %>
+      <div class="mb-8">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-warm-900">Your Lists</h2>
+          <%= link_to new_import_path, class: "text-sm text-accent hover:text-accent/80 transition-colors inline-flex items-center gap-1" do %>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
             </svg>
-          </div>
+            Import more
+          <% end %>
         </div>
-        <h3 class="font-semibold text-warm-900 mb-1">Import Places</h3>
-        <p class="text-sm text-warm-500">Upload Google Takeout</p>
-      <% end %>
-
-      <%= link_to profile_path(current_user.username), class: "group p-5 bg-white rounded-xl shadow-soft hover-lift" do %>
-        <div class="flex items-center justify-between mb-3">
-          <div class="w-10 h-10 rounded-lg bg-warm-100 flex items-center justify-center">
-            <svg class="w-5 h-5 text-warm-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-            </svg>
-          </div>
-        </div>
-        <h3 class="font-semibold text-warm-900 mb-1">View Profile</h3>
-        <p class="text-sm text-warm-500">@<%= current_user.username %></p>
-      <% end %>
-
-      <%= link_to lists_path, class: "group p-5 bg-white rounded-xl shadow-soft hover-lift" do %>
-        <div class="flex items-center justify-between mb-3">
-          <div class="w-10 h-10 rounded-lg bg-warm-100 flex items-center justify-center">
-            <svg class="w-5 h-5 text-warm-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
-            </svg>
-          </div>
-        </div>
-        <h3 class="font-semibold text-warm-900 mb-1">Manage Lists</h3>
-        <p class="text-sm text-warm-500"><%= @lists.count %> lists</p>
-      <% end %>
-
-      <%= link_to settings_path, class: "group p-5 bg-white rounded-xl shadow-soft hover-lift" do %>
-        <div class="flex items-center justify-between mb-3">
-          <div class="w-10 h-10 rounded-lg bg-warm-100 flex items-center justify-center">
-            <svg class="w-5 h-5 text-warm-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-            </svg>
-          </div>
-        </div>
-        <h3 class="font-semibold text-warm-900 mb-1">Settings</h3>
-        <p class="text-sm text-warm-500">Profile & preferences</p>
-      <% end %>
-    </div>
-
-    <!-- Recent Lists -->
-    <% if @lists.any? %>
-      <div>
-        <h2 class="text-lg font-bold text-warm-900 mb-4">Your Lists</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <% @lists.limit(6).each do |list| %>
+          <% @lists.each do |list| %>
             <%= render "lists/card", list: list %>
           <% end %>
         </div>
-
-        <% if @lists.count > 6 %>
-          <div class="mt-6 text-center">
-            <%= link_to "View all lists", lists_path, class: "text-sm text-warm-600 hover:text-warm-900 transition-colors" %>
-          </div>
-        <% end %>
       </div>
     <% else %>
-      <div class="text-center py-12 bg-white rounded-xl shadow-soft">
-        <h3 class="font-semibold text-warm-900 mb-2">No places yet</h3>
-        <p class="text-warm-600 mb-6">Import your Google Takeout to get started</p>
-        <%= link_to "Import Places", new_import_path, class: "btn-accent inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium" %>
+      <div class="text-center py-16 bg-white rounded-xl shadow-soft">
+        <div class="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center mx-auto mb-6">
+          <svg class="w-8 h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+          </svg>
+        </div>
+        <h3 class="font-semibold text-warm-900 text-lg mb-2">No places yet</h3>
+        <p class="text-warm-600 mb-6 max-w-sm mx-auto">Import your saved places from Google Maps to get started</p>
+        <%= link_to new_import_path, class: "btn-accent inline-flex items-center gap-2 px-6 py-3 rounded-lg font-medium" do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+          </svg>
+          Import from Google Takeout
+        <% end %>
       </div>
     <% end %>
   </div>

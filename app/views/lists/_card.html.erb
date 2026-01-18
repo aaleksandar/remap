@@ -1,4 +1,4 @@
-<div class="group p-4 bg-white rounded-xl shadow-soft hover-lift" id="<%= dom_id(list) %>">
+<div class="group p-4 bg-white rounded-xl shadow-soft hover-lift <%= 'opacity-50' unless list.public? %>" id="<%= dom_id(list) %>">
   <div class="flex items-start justify-between gap-4">
     <div class="flex-1 min-w-0">
       <%= link_to list_path(list), class: "block" do %>

@@ -1,3 +1,9 @@
+<%# Update the card on dashboard/index pages %>
 <%= turbo_stream.replace dom_id(@list) do %>
   <%= render "lists/card", list: @list %>
+<% end %>
+
+<%# Update the visibility indicator on the show page %>
+<%= turbo_stream.replace "list_#{@list.id}_visibility" do %>
+  <%= render "lists/visibility_indicator", list: @list %>
 <% end %>

@@ -93,16 +93,14 @@ class LoginFlowTest < ActionDispatch::IntegrationTest
     assert_select "p", /places across.*lists/i
   end
 
-  test "dashboard shows quick action cards" do
+  test "dashboard shows key links" do
     sign_in(@user)
 
     get dashboard_path
     assert_response :success
 
-    # Check quick action links
-    assert_select "a[href='#{new_import_path}']", /Import Places/i
-    assert_select "a[href='#{profile_path(@user.username)}']", /View Profile/i
-    assert_select "a[href='#{lists_path}']", /Manage Lists/i
+    # Check key links in header area
+    assert_select "a[href='#{profile_path(@user.username)}']"
     assert_select "a[href='#{settings_path}']", /Settings/i
   end
 
@@ -135,7 +133,7 @@ class LoginFlowTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h3", /No places yet/i
-    assert_select "a", /Import Places/i
+    assert_select "a", /Import from Google Takeout/i
   end
 
   test "dashboard shows user lists when they have some" do
@@ -205,9 +203,6 @@ class LoginFlowTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
 
     get new_import_path
-    assert_redirected_to root_path
-
-    get lists_path
     assert_redirected_to root_path
 
     get settings_path

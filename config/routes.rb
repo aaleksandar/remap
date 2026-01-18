@@ -20,7 +20,7 @@ Rails.application.routes.draw do
   resources :imports, only: [:new, :create, :show]
 
   # Lists management
-  resources :lists, only: [:index, :show, :edit, :update, :destroy] do
+  resources :lists, only: [:show, :edit, :update, :destroy] do
     member do
       patch :toggle_visibility
     end

@@ -171,12 +171,12 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select ".bg-accent"  # Progress bar
   end
 
-  test "shows View Lists button for completed import" do
+  test "shows Back to Dashboard button for completed import" do
     import = imports(:completed_import)
 
     get import_path(import)
     assert_response :success
-    assert_select "a[href='#{lists_path}']", /View Lists/i
+    assert_select "a[href='#{dashboard_path}']", /Back to Dashboard/i
   end
 
   test "shows Import More button for completed import" do

@@ -36,7 +36,7 @@
               <span class="inline-flex items-center px-4 border border-r-0 border-warm-300 rounded-l-lg bg-warm-50 text-warm-500 text-sm">@</span>
               <%= f.text_field :username, class: "flex-1 px-4 py-3 border border-warm-300 rounded-r-lg focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-shadow" %>
             </div>
-            <p class="mt-1 text-sm text-warm-500">Your profile URL: remap.live/<%= current_user.username %></p>
+            <p class="mt-1 text-sm text-warm-500">Your profile URL: <%= link_to "remap.live/#{current_user.username}", profile_path(current_user.username), class: "text-accent hover:underline" %></p>
           </div>
 
           <div>
