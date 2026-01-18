@@ -81,7 +81,7 @@ class TakeoutImportService
   def increment_progress
     @total_rows_processed += 1
     if (@total_rows_processed % PROGRESS_UPDATE_INTERVAL).zero?
-      @import.update_column(:processed_rows, @total_rows_processed)
+      @import.update!(processed_rows: @total_rows_processed)
     end
   end
 
