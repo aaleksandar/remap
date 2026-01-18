@@ -19,8 +19,15 @@ class User < ApplicationRecord
       user.name = auth.info.name
       user.avatar_url = auth.info.image
       user.username ||= generate_username(auth.info.email)
-      user.google_token = auth.credentials.token
-      user.google_refresh_token = auth.credentials.refresh_token
+      # Update OAuth tokens (handle potential decryption errors gracefully)
+      begin
+        user.google_token = auth.credentials.token
+        user.google_refresh_token = auth.credentials.refresh_token if auth.credentials.refresh_token
+      rescue ActiveRecord::Encryption::Errors::Decryption
+        # If we can't decrypt old tokens, just overwrite them
+        user.google_token = auth.credentials.token
+        user.google_refresh_token = auth.credentials.refresh_token
+      end
       user.save!
     end
   end
