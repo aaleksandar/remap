@@ -45,6 +45,17 @@ class S2GeometryTest < ActiveSupport::TestCase
     assert_in_delta(-0.1278, coords[1], 0.0001)
   end
 
+  # === URL with /search/ format (dropped pins) ===
+
+  test "extracts coordinates from dropped pin URL with search path" do
+    url = "https://www.google.com/maps/search/10.9464461,108.2665579"
+    coords = S2Geometry.extract_from_google_maps_url(url)
+
+    assert_not_nil coords
+    assert_in_delta 10.9464461, coords[0], 0.0001
+    assert_in_delta 108.2665579, coords[1], 0.0001
+  end
+
   # === S2 Cell ID format ===
 
   test "extracts coordinates from URL with S2 cell ID" do

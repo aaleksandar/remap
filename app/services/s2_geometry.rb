@@ -48,6 +48,13 @@ class S2Geometry
         return [lat, lng] if lat.abs <= 90 && lng.abs <= 180
       end
 
+      # Try search path format (/search/lat,lng) - used for dropped pins
+      if match = url.match(%r{/search/(-?\d+\.?\d*),(-?\d+\.?\d*)})
+        lat = match[1].to_f
+        lng = match[2].to_f
+        return [lat, lng] if lat.abs <= 90 && lng.abs <= 180
+      end
+
       # Try to extract S2 cell ID from the URL (format: !1s0x{cell_id}:0x{place_id} or 1s0x...)
       if match = url.match(/!?1s(0x[a-f0-9]+):0x[a-f0-9]+/i)
         cell_id = match[1]
@@ -64,7 +71,8 @@ class S2Geometry
 
       # Check if URL has embedded coordinates first
       if url.match?(/@(-?\d+\.?\d*),(-?\d+\.?\d*)/) ||
-         url.match?(/[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/)
+         url.match?(/[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/) ||
+         url.match?(%r{/search/(-?\d+\.?\d*),(-?\d+\.?\d*)})
         return nil # No cell ID needed, coordinates are in URL
       end
 
@@ -92,6 +100,15 @@ class S2Geometry
         end
 
         if match = url.match(/[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/)
+          lat, lng = match[1].to_f, match[2].to_f
+          if lat.abs <= 90 && lng.abs <= 180
+            results[url] = [lat, lng]
+            next
+          end
+        end
+
+        # Try search path format (/search/lat,lng) - used for dropped pins
+        if match = url.match(%r{/search/(-?\d+\.?\d*),(-?\d+\.?\d*)})
           lat, lng = match[1].to_f, match[2].to_f
           if lat.abs <= 90 && lng.abs <= 180
             results[url] = [lat, lng]
