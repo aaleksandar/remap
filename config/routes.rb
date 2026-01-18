@@ -15,7 +15,6 @@ Rails.application.routes.draw do
 
   # Dashboard (authenticated)
   get "dashboard", to: "dashboard#show"
-  get "dashboard/active_imports", to: "dashboard#active_imports"
 
   # Imports
   resources :imports, only: [:new, :create, :show]

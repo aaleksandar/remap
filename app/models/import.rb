@@ -2,6 +2,9 @@ class Import < ApplicationRecord
   belongs_to :user
   has_many_attached :files
 
+  # Broadcast updates via Turbo Streams for real-time progress
+  after_update_commit :broadcast_progress
+
   validates :status, presence: true, inclusion: { in: %w[pending processing completed failed] }
 
   scope :recent, -> { order(created_at: :desc) }
@@ -36,5 +39,16 @@ class Import < ApplicationRecord
   def update_progress(rows_processed, batch_size: 50)
     self.processed_rows = rows_processed
     save!(touch: false) if rows_processed % batch_size == 0 || rows_processed == total_rows
+  end
+
+  private
+
+  def broadcast_progress
+    broadcast_replace_to(
+      "import_#{id}",
+      target: "import_status",
+      partial: "imports/status",
+      locals: { import: self }
+    )
   end
 end

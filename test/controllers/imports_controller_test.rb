@@ -129,28 +129,29 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "includes auto-refresh meta tag for pending import" do
+  test "includes Turbo Stream subscription for pending import" do
     import = imports(:pending_import)
 
     get import_path(import)
     assert_response :success
-    assert_select "meta[http-equiv='refresh']"
+    assert_select "turbo-cable-stream-source[channel='Turbo::StreamsChannel']"
   end
 
-  test "includes auto-refresh meta tag for processing import" do
+  test "includes Turbo Stream subscription for processing import" do
     import = imports(:processing_import)
 
     get import_path(import)
     assert_response :success
-    assert_select "meta[http-equiv='refresh']"
+    assert_select "turbo-cable-stream-source[channel='Turbo::StreamsChannel']"
   end
 
-  test "does not include auto-refresh for completed import" do
+  test "includes Turbo Stream subscription for completed import" do
     import = imports(:completed_import)
 
     get import_path(import)
     assert_response :success
-    assert_select "meta[http-equiv='refresh']", count: 0
+    # Completed imports still have stream subscription (just won't receive updates)
+    assert_select "turbo-cable-stream-source[channel='Turbo::StreamsChannel']"
   end
 
   test "cannot view another user's import" do

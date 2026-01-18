@@ -1,60 +1,49 @@
-<%# Only auto-refresh when there are active imports %>
-<% has_active = @active_imports.any? %>
-<%= turbo_frame_tag "active_imports",
-    src: has_active ? dashboard_active_imports_path : nil,
-    data: has_active ? { controller: "auto-refresh", "auto-refresh-interval-value": 2000 } : {} do %>
-  <% if has_active %>
-    <div class="mb-8 space-y-3">
-      <% @active_imports.each do |import| %>
-        <div class="bg-white rounded-xl shadow-soft p-4 border-l-4 border-accent overflow-hidden">
-          <div class="flex items-center gap-4">
-            <%# Animated spinner %>
-            <div class="flex-shrink-0">
-              <svg class="w-8 h-8 text-accent animate-spin" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-            </div>
+<% if @active_imports.any? %>
+  <div class="mb-8 space-y-3">
+    <% @active_imports.each do |import| %>
+      <%# Subscribe to updates for this import %>
+      <%= turbo_stream_from "import_#{import.id}" %>
 
-            <%# Progress info %>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between mb-1">
-                <p class="font-medium text-warm-900 truncate">
-                  <% if import.pending? %>
-                    Queued for processing...
-                  <% else %>
-                    Importing <%= import.current_file.presence || "places" %>
-                  <% end %>
-                </p>
-                <span class="text-sm font-medium text-accent ml-2 whitespace-nowrap"><%= import.progress_percentage %>%</span>
-              </div>
+      <%= link_to import_path(import), class: "block bg-white rounded-xl shadow-soft p-4 border-l-4 border-accent overflow-hidden hover:shadow-md transition-shadow", id: "dashboard_import_#{import.id}" do %>
+        <div class="flex items-center gap-4">
+          <%# Animated spinner %>
+          <div class="flex-shrink-0">
+            <svg class="w-8 h-8 text-accent animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+          </div>
 
-              <%# Progress bar %>
-              <div class="h-2 bg-warm-100 rounded-full overflow-hidden">
-                <div class="h-full bg-accent rounded-full transition-all duration-500 ease-out"
-                     style="width: <%= import.progress_percentage %>%"></div>
-              </div>
-
-              <%# Stats %>
-              <div class="flex items-center gap-4 mt-2 text-xs text-warm-500">
-                <span><%= number_with_delimiter(import.processed_rows) %> / <%= number_with_delimiter(import.total_rows) %> rows</span>
-                <span><%= import.processed_files %> / <%= import.total_files %> files</span>
-                <% if import.imported_places > 0 %>
-                  <span class="text-green-600"><%= number_with_delimiter(import.imported_places) %> places imported</span>
+          <%# Progress info %>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between mb-1">
+              <p class="font-medium text-warm-900 truncate">
+                <% if import.pending? %>
+                  Queued for processing...
+                <% else %>
+                  Importing <%= import.current_file.presence || "places" %>
                 <% end %>
-              </div>
+              </p>
+              <span class="text-sm font-medium text-accent ml-2 whitespace-nowrap"><%= import.progress_percentage %>%</span>
             </div>
 
-            <%# Details link %>
-            <%= link_to import_path(import), class: "flex-shrink-0 text-sm text-warm-500 hover:text-warm-700 transition-colors whitespace-nowrap" do %>
-              Details
-              <svg class="w-4 h-4 inline ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-              </svg>
-            <% end %>
+            <%# Progress bar %>
+            <div class="h-2 bg-warm-100 rounded-full overflow-hidden">
+              <div class="h-full bg-accent rounded-full transition-all duration-300 ease-out"
+                   style="width: <%= import.progress_percentage %>%"></div>
+            </div>
+
+            <%# Stats %>
+            <div class="flex items-center gap-4 mt-2 text-xs text-warm-500">
+              <span><%= number_with_delimiter(import.processed_rows) %> / <%= number_with_delimiter(import.total_rows) %> rows</span>
+              <% if import.imported_places > 0 %>
+                <span class="text-green-600"><%= number_with_delimiter(import.imported_places) %> places imported</span>
+              <% end %>
+              <span class="ml-auto text-warm-400">Click for details &rarr;</span>
+            </div>
           </div>
         </div>
       <% end %>
-    </div>
-  <% end %>
+    <% end %>
+  </div>
 <% end %>
