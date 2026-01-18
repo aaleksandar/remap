@@ -1,12 +1,26 @@
 # Active Record Encryption Configuration
 #
-# Setup (one-time):
-#   1. Run: bin/rails db:encryption:init
-#   2. Run: bin/rails credentials:edit
-#   3. Paste the output from step 1
-#
+# Keys are auto-generated on first production boot and stored in storage/.
 # Development/test use hardcoded keys for convenience.
-# Production reads from Rails credentials.
+
+ENCRYPTION_KEYS_FILE = Rails.root.join("storage", "encryption_keys.yml")
+
+def load_or_generate_encryption_keys
+  if ENCRYPTION_KEYS_FILE.exist?
+    YAML.load_file(ENCRYPTION_KEYS_FILE)
+  else
+    keys = {
+      "primary_key" => SecureRandom.alphanumeric(32),
+      "deterministic_key" => SecureRandom.alphanumeric(32),
+      "key_derivation_salt" => SecureRandom.alphanumeric(32)
+    }
+    # Ensure storage directory exists
+    FileUtils.mkdir_p(ENCRYPTION_KEYS_FILE.dirname)
+    File.write(ENCRYPTION_KEYS_FILE, keys.to_yaml)
+    Rails.logger.info "Generated new encryption keys at #{ENCRYPTION_KEYS_FILE}"
+    keys
+  end
+end
 
 Rails.application.configure do
   if Rails.env.local?
@@ -20,9 +34,10 @@ Rails.application.configure do
     config.active_record.encryption.deterministic_key = "dummy_deterministic_key_build!!"
     config.active_record.encryption.key_derivation_salt = "dummy_salt_for_asset_precompile"
   else
-    # Production uses Rails credentials
-    config.active_record.encryption.primary_key = Rails.application.credentials.dig(:active_record_encryption, :primary_key)
-    config.active_record.encryption.deterministic_key = Rails.application.credentials.dig(:active_record_encryption, :deterministic_key)
-    config.active_record.encryption.key_derivation_salt = Rails.application.credentials.dig(:active_record_encryption, :key_derivation_salt)
+    # Production: auto-generate keys on first boot, persist in storage/
+    keys = load_or_generate_encryption_keys
+    config.active_record.encryption.primary_key = keys["primary_key"]
+    config.active_record.encryption.deterministic_key = keys["deterministic_key"]
+    config.active_record.encryption.key_derivation_salt = keys["key_derivation_salt"]
   end
 end
