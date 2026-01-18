@@ -16,7 +16,7 @@ class LoginFlowTest < ActionDispatch::IntegrationTest
   test "home page shows value proposition" do
     get root_path
     assert_response :success
-    assert_select "h1", /Share your saved places/i
+    assert_select "h1", /Share your Google Maps places/i
   end
 
   # === Login Flow ===
