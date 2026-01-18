@@ -9,7 +9,7 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
   # === Authentication Tests ===
 
   test "redirects to root when not logged in" do
-    sign_out  # Log out first
+    sign_out
 
     get new_import_path
     assert_redirected_to root_path
@@ -25,33 +25,32 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
 
   # === Create Action ===
 
-  test "creates import and queues job with valid CSV file" do
+  test "creates import and processes CSV file synchronously" do
     file = fixture_file_upload("valid_places.csv", "text/csv")
 
-    assert_enqueued_with(job: ImportJob) do
-      post imports_path, params: { files: [file] }
+    assert_difference "Import.count", 1 do
+      assert_difference "Place.count", 3 do
+        post imports_path, params: { files: [file] }
+      end
     end
 
     assert_redirected_to dashboard_path
-    follow_redirect!
 
     import = Import.last
-    assert_equal "pending", import.status
-    assert_equal 1, import.total_files
-    assert import.files.attached?
+    assert_equal "completed", import.status
+    assert_equal 3, import.imported_places
   end
 
   test "creates import with multiple files" do
     file1 = fixture_file_upload("valid_places.csv", "text/csv")
     file2 = fixture_file_upload("empty_places.csv", "text/csv")
 
-    assert_enqueued_with(job: ImportJob) do
+    assert_difference "Import.count", 1 do
       post imports_path, params: { files: [file1, file2] }
     end
 
     import = Import.last
-    assert_equal 2, import.total_files
-    assert_equal 2, import.files.count
+    assert_equal "completed", import.status
   end
 
   test "redirects with error when no files selected" do
@@ -75,26 +74,10 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to dashboard_path
 
     follow_redirect!
-    assert_match /Import started/i, flash[:notice]
+    assert_match /Successfully imported/i, flash[:notice]
   end
 
   # === Show Action ===
-
-  test "shows pending import status" do
-    import = imports(:pending_import)
-
-    get import_path(import)
-    assert_response :success
-    assert_select "h2", /Queued/i
-  end
-
-  test "shows processing import status" do
-    import = imports(:processing_import)
-
-    get import_path(import)
-    assert_response :success
-    assert_select "h2", /Processing/i
-  end
 
   test "shows completed import status" do
     import = imports(:completed_import)
@@ -106,7 +89,7 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
 
   test "shows failed import status with error message" do
     import = imports(:failed_import)
-    import.update!(user: @user)  # Make sure it belongs to current user
+    import.update!(user: @user)
 
     get import_path(import)
     assert_response :success
@@ -119,53 +102,17 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     get import_path(import)
     assert_response :success
 
-    # Check stats are displayed
     assert_select ".grid" do
-      assert_select "p", /#{import.processed_files}\/#{import.total_files}/
       assert_select "p", /#{import.imported_places}/
       assert_select "p", /#{import.total_places}/
     end
   end
 
-  test "includes auto-refresh meta tag for pending import" do
-    import = imports(:pending_import)
-
-    get import_path(import)
-    assert_response :success
-    assert_select "meta[http-equiv='refresh']"
-  end
-
-  test "includes auto-refresh meta tag for processing import" do
-    import = imports(:processing_import)
-
-    get import_path(import)
-    assert_response :success
-    assert_select "meta[http-equiv='refresh']"
-  end
-
-  test "does not include auto-refresh for completed import" do
-    import = imports(:completed_import)
-
-    get import_path(import)
-    assert_response :success
-    assert_select "meta[http-equiv='refresh']", count: 0
-  end
-
   test "cannot view another user's import" do
-    other_user_import = imports(:failed_import)  # Belongs to user two
+    other_user_import = imports(:failed_import)
 
     get import_path(other_user_import)
     assert_response :not_found
-  end
-
-  # === Progress Display ===
-
-  test "shows progress bar for pending import" do
-    import = imports(:pending_import)
-
-    get import_path(import)
-    assert_response :success
-    assert_select ".bg-accent"  # Progress bar
   end
 
   test "shows View Lists button for completed import" do
