@@ -48,8 +48,8 @@ class S2Geometry
         return [lat, lng] if lat.abs <= 90 && lng.abs <= 180
       end
 
-      # Try to extract S2 cell ID from the URL (format: 1s0x{cell_id}:0x{place_id})
-      if match = url.match(/1s(0x[a-f0-9]+):0x[a-f0-9]+/i)
+      # Try to extract S2 cell ID from the URL (format: !1s0x{cell_id}:0x{place_id} or 1s0x...)
+      if match = url.match(/!?1s(0x[a-f0-9]+):0x[a-f0-9]+/i)
         cell_id = match[1]
         coords = cell_id_to_lat_lng(cell_id)
         return coords if coords
@@ -68,7 +68,7 @@ class S2Geometry
         return nil # No cell ID needed, coordinates are in URL
       end
 
-      if match = url.match(/1s(0x[a-f0-9]+):0x[a-f0-9]+/i)
+      if match = url.match(/!?1s(0x[a-f0-9]+):0x[a-f0-9]+/i)
         normalize_cell_id(match[1])
       end
     end
@@ -100,7 +100,7 @@ class S2Geometry
         end
 
         # Extract cell ID for batch decoding
-        if match = url.match(/1s(0x[a-f0-9]+):0x[a-f0-9]+/i)
+        if match = url.match(/!?1s(0x[a-f0-9]+):0x[a-f0-9]+/i)
           cell_id = normalize_cell_id(match[1])
           if cell_id && !cell_id.zero?
             cell_id_to_urls[cell_id] ||= []
