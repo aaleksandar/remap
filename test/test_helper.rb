@@ -2,6 +2,12 @@
 Warning[:deprecated] = false
 
 ENV["RAILS_ENV"] ||= "test"
+
+# Set encryption keys for tests
+ENV["ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY"] ||= "test_primary_key_that_is_32_bytes"
+ENV["ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY"] ||= "test_deterministic_key_32_bytes!"
+ENV["ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT"] ||= "test_key_derivation_salt_value!!"
+
 require_relative "../config/environment"
 require "rails/test_help"
 

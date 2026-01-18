@@ -186,4 +186,46 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "a[href='#{new_import_path}']", /Import More/i
   end
+
+  # === File Validation Tests ===
+
+  test "rejects files with invalid extension" do
+    # Create a temp file with .exe extension
+    file = Rack::Test::UploadedFile.new(
+      StringIO.new("malicious content"),
+      "application/octet-stream",
+      original_filename: "malware.exe"
+    )
+
+    post imports_path, params: { files: [file] }
+
+    assert_redirected_to new_import_path
+    assert_match /Invalid file type.*Only JSON and CSV/i, flash[:alert]
+  end
+
+  test "rejects files exceeding size limit" do
+    # Temporarily lower the max size for this test
+    original_max = ImportsController::MAX_FILE_SIZE
+    ImportsController.send(:remove_const, :MAX_FILE_SIZE)
+    ImportsController.const_set(:MAX_FILE_SIZE, 1.byte)
+
+    file = fixture_file_upload("valid_places.csv", "text/csv")
+
+    post imports_path, params: { files: [file] }
+
+    assert_redirected_to new_import_path
+    assert_match /File too large/i, flash[:alert]
+  ensure
+    ImportsController.send(:remove_const, :MAX_FILE_SIZE)
+    ImportsController.const_set(:MAX_FILE_SIZE, original_max)
+  end
+
+  test "rejects too many files" do
+    files = 11.times.map { fixture_file_upload("valid_places.csv", "text/csv") }
+
+    post imports_path, params: { files: files }
+
+    assert_redirected_to new_import_path
+    assert_match /Maximum 10 files/i, flash[:alert]
+  end
 end

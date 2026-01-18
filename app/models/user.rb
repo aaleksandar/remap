@@ -3,6 +3,10 @@ class User < ApplicationRecord
   has_many :places, through: :lists
   has_many :imports, dependent: :destroy
 
+  # Encrypt sensitive OAuth tokens at rest
+  encrypts :google_token
+  encrypts :google_refresh_token
+
   validates :email, presence: true, uniqueness: true
   validates :username, presence: true, uniqueness: true,
             format: { with: /\A[a-z0-9_]+\z/, message: "only allows lowercase letters, numbers, and underscores" }
