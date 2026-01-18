@@ -1,0 +1,8 @@
+#!/bin/bash
+set -e
+
+# Start Solid Queue worker in background
+./bin/jobs &
+
+# Start the web server (foreground)
+exec ./bin/thrust ./bin/rails server
