@@ -133,7 +133,7 @@ class TakeoutImportService
   end
 
   def import_features(list, features)
-    features.each do |feature|
+    features.each_with_index do |feature, index|
       props = feature["properties"] || {}
       location = props["location"] || {}
       geometry = feature["geometry"] || {}
@@ -169,6 +169,14 @@ class TakeoutImportService
       end
 
       @import.increment!(:total_places)
+      increment_progress
+
+      # Ensure final progress update for last item
+      if index == features.length - 1
+        @import.update!(processed_rows: @total_rows_processed)
+      end
+    rescue StandardError => e
+      @errors << "Error importing place '#{location["name"]}': #{e.message}"
       increment_progress
     end
   end
@@ -236,7 +244,13 @@ class TakeoutImportService
 
       @import.increment!(:total_places)
       increment_progress
+    rescue StandardError => e
+      @errors << "Error importing place '#{title}': #{e.message}"
+      increment_progress
     end
+
+    # Ensure final progress update
+    @import.update!(processed_rows: @total_rows_processed)
 
     stats
   end
