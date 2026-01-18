@@ -25,7 +25,9 @@
   </head>
 
   <body class="h-full bg-warm-50 text-warm-900 antialiased" style="font-family: 'Inter', system-ui, sans-serif;">
-    <%= render "shared/flash" %>
+    <div id="flash">
+      <%= render "shared/flash" %>
+    </div>
 
     <% if signed_in? && !content_for?(:hide_navbar) %>
       <%= render "shared/navbar" %>

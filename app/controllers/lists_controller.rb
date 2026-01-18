@@ -23,7 +23,11 @@ class ListsController < ApplicationController
 
   def destroy
     @list.destroy
-    redirect_to lists_path, notice: "List deleted."
+
+    respond_to do |format|
+      format.html { redirect_to lists_path, notice: "List deleted." }
+      format.turbo_stream { flash.now[:notice] = "List deleted." }
+    end
   end
 
   def toggle_visibility

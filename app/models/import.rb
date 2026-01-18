@@ -44,11 +44,20 @@ class Import < ApplicationRecord
   private
 
   def broadcast_progress
+    # Update the import show page status
     broadcast_replace_to(
       "import_#{id}",
       target: "import_status",
       partial: "imports/status",
       locals: { import: self }
     )
+
+    # Remove from dashboard active imports when no longer active
+    unless active?
+      broadcast_remove_to(
+        "import_#{id}",
+        target: "dashboard_import_#{id}"
+      )
+    end
   end
 end
