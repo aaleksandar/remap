@@ -46,12 +46,13 @@ class Import < ApplicationRecord
   private
 
   def broadcast_progress
-    # Update the import show page status
+    # Update the import show page status using morph to preserve animations
     broadcast_replace_to(
       "import_#{id}",
       target: "import_status",
       partial: "imports/status",
-      locals: { import: self }
+      locals: { import: self },
+      method: :morph
     )
 
     # Remove from dashboard active imports when no longer active
