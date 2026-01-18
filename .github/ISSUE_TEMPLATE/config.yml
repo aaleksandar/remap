@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://github.com/abusamra/remap#readme
+    about: Check out the README for setup and usage instructions
