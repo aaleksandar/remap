@@ -181,6 +181,65 @@ class ProfileMapTest < ActionDispatch::IntegrationTest
     assert list.key?("places")
   end
 
+  # === Places Without Coordinates ===
+
+  test "places without coordinates are excluded from map data" do
+    # Create a place without coordinates (simulates failed geocoding)
+    list = @user.lists.create!(name: "No Coords List", slug: "no-coords", source_type: "custom", public: true)
+    place_with_coords = list.places.create!(
+      title: "Has Coordinates",
+      latitude: 37.7749,
+      longitude: -122.4194,
+      google_maps_url: "https://www.google.com/maps/place/Test"
+    )
+    place_without_coords = list.places.create!(
+      title: "No Coordinates",
+      latitude: nil,
+      longitude: nil,
+      google_maps_url: "https://www.google.com/maps/place/Other"
+    )
+
+    get profile_path(@user.username)
+    assert_response :success
+
+    lists_json = extract_lists_json_from_response
+    no_coords_list = lists_json.find { |l| l["name"] == "No Coords List" }
+
+    assert_not_nil no_coords_list
+
+    # Only the place WITH coordinates should be in the map data
+    place_titles = no_coords_list["places"].map { |p| p["title"] }
+    assert_includes place_titles, "Has Coordinates"
+    assert_not_includes place_titles, "No Coordinates"
+  end
+
+  test "list with only coordinateless places shows empty in map data" do
+    # This simulates an imported list where geocoding completely failed
+    list = @user.lists.create!(name: "Failed Geocoding", slug: "failed-geo", source_type: "custom", public: true)
+    list.places.create!(
+      title: "Place 1",
+      latitude: nil,
+      longitude: nil,
+      google_maps_url: "https://www.google.com/maps/place/Place1"
+    )
+    list.places.create!(
+      title: "Place 2",
+      latitude: nil,
+      longitude: nil,
+      google_maps_url: "https://www.google.com/maps/place/Place2"
+    )
+
+    get profile_path(@user.username)
+    assert_response :success
+
+    lists_json = extract_lists_json_from_response
+    failed_list = lists_json.find { |l| l["name"] == "Failed Geocoding" }
+
+    assert_not_nil failed_list
+    # Should have no places since none have coordinates
+    assert_equal 0, failed_list["places"].count
+  end
+
   # === Visibility Toggle ===
 
   test "toggling list to hidden removes it from public profile" do

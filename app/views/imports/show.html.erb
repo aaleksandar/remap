@@ -71,8 +71,10 @@
           <p class="text-xs text-warm-500 mt-2 text-center">
             <% if @import.pending? %>
               Starting import...
+            <% elsif @import.current_file.present? %>
+              Processing <%= @import.current_file %>... (<%= number_with_delimiter(@import.processed_rows) %> / <%= number_with_delimiter(@import.total_rows) %> rows)
             <% else %>
-              Processing file <%= @import.processed_files + 1 %> of <%= @import.total_files %>
+              Processing... (<%= number_with_delimiter(@import.processed_rows) %> / <%= number_with_delimiter(@import.total_rows) %> rows)
             <% end %>
           </p>
         </div>

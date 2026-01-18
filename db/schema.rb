@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_17_225954) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_18_070405) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -41,12 +41,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_17_225954) do
 
   create_table "imports", force: :cascade do |t|
     t.datetime "created_at", null: false
+    t.string "current_file"
     t.text "error_messages"
     t.integer "imported_places", default: 0, null: false
     t.integer "processed_files", default: 0, null: false
+    t.integer "processed_rows", default: 0, null: false
     t.string "status", default: "pending", null: false
     t.integer "total_files", default: 0, null: false
     t.integer "total_places", default: 0, null: false
+    t.integer "total_rows", default: 0, null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.index ["status"], name: "index_imports_on_status"

@@ -1,3 +1,6 @@
+# Suppress known upstream warnings from gems
+Warning[:deprecated] = false
+
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"

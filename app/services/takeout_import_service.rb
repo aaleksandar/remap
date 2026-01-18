@@ -12,22 +12,37 @@ class TakeoutImportService
     "Want to go.csv" => "want_to_go"
   }.freeze
 
+  # How often to update progress in DB (every N rows)
+  PROGRESS_UPDATE_INTERVAL = 25
+
   def initialize(user, import)
     @user = user
     @import = import
     @errors = []
+    @total_rows_processed = 0
   end
 
   def call(uploaded_files)
-    @import.update!(status: "processing", total_files: uploaded_files.count)
+    # Count total rows upfront for accurate progress
+    total_rows = count_total_rows(uploaded_files)
+
+    @import.update!(
+      status: "processing",
+      total_files: uploaded_files.count,
+      total_rows: total_rows,
+      processed_rows: 0
+    )
 
     uploaded_files.each_with_index do |file, index|
+      @import.update!(current_file: file.original_filename, processed_files: index)
       process_file(file)
       @import.update!(processed_files: index + 1)
     end
 
     @import.update!(
       status: "completed",
+      current_file: nil,
+      processed_rows: total_rows,
       error_messages: @errors.any? ? @errors.join("\n") : nil
     )
 
@@ -38,6 +53,37 @@ class TakeoutImportService
   end
 
   private
+
+  def count_total_rows(files)
+    total = 0
+    files.each do |file|
+      content = file.read
+      file.rewind if file.respond_to?(:rewind)
+
+      extension = File.extname(file.original_filename).downcase
+      case extension
+      when ".csv"
+        # Count CSV rows (excluding header)
+        total += content.lines.count - 1
+      when ".json"
+        # Count features in JSON
+        begin
+          data = JSON.parse(content)
+          total += (data["features"] || []).count
+        rescue JSON::ParserError
+          # Will be handled during actual processing
+        end
+      end
+    end
+    [total, 1].max # At least 1 to avoid division by zero
+  end
+
+  def increment_progress
+    @total_rows_processed += 1
+    if (@total_rows_processed % PROGRESS_UPDATE_INTERVAL).zero?
+      @import.update_column(:processed_rows, @total_rows_processed)
+    end
+  end
 
   def process_file(file)
     filename = file.original_filename
@@ -123,22 +169,26 @@ class TakeoutImportService
       end
 
       @import.increment!(:total_places)
+      increment_progress
     end
   end
 
   def import_csv_rows(list, content)
     csv = CSV.parse(content, headers: true)
     stats = { imported: 0, skipped_non_maps: 0, geocoded: 0 }
-    places_to_geocode = []
 
     csv.each do |row|
       title = row["Title"]
       google_maps_url = row["URL"]
 
-      next if title.blank?
+      if title.blank?
+        increment_progress
+        next
+      end
 
       if google_maps_url.present? && !google_maps_url.include?("google.com/maps")
         stats[:skipped_non_maps] += 1
+        increment_progress
         next
       end
 
@@ -148,9 +198,14 @@ class TakeoutImportService
         list.places.build
       end
 
+      # Extract coordinates from Google Maps URL using S2 geometry (free!)
+      coords = S2Geometry.extract_from_google_maps_url(google_maps_url) if google_maps_url.present?
+
       place.assign_attributes(
         title: title,
         note: row["Note"].presence || row["Comment"].presence,
+        latitude: coords&.first,
+        longitude: coords&.last,
         google_place_id: extract_place_id(google_maps_url)
       )
 
@@ -158,34 +213,17 @@ class TakeoutImportService
         place.save!
         @import.increment!(:imported_places)
         stats[:imported] += 1
-        places_to_geocode << place if place.google_maps_url.present? && !place.coordinates?
+        stats[:geocoded] += 1 if coords.present?
       elsif place.changed?
         place.save!
-        places_to_geocode << place if place.google_maps_url.present? && !place.coordinates?
+        stats[:geocoded] += 1 if coords.present? && place.coordinates?
       end
 
       @import.increment!(:total_places)
+      increment_progress
     end
-
-    # Geocode places that have Google Maps URLs but no coordinates
-    geocode_places(places_to_geocode, stats)
 
     stats
-  end
-
-  def geocode_places(places, stats)
-    return if places.empty?
-
-    begin
-      geocoder = GeocodingService.new
-      places.each do |place|
-        if geocoder.geocode_place(place)
-          stats[:geocoded] += 1
-        end
-      end
-    rescue GeocodingService::Error => e
-      @errors << "Geocoding unavailable: #{e.message}"
-    end
   end
 
   def extract_place_id(url)

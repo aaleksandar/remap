@@ -32,7 +32,7 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
       post imports_path, params: { files: [file] }
     end
 
-    assert_redirected_to import_path(Import.last)
+    assert_redirected_to dashboard_path
     follow_redirect!
 
     import = Import.last
@@ -72,7 +72,7 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     file = fixture_file_upload("valid_places.csv", "text/csv")
 
     post imports_path, params: { files: [file] }
-    assert_redirected_to import_path(Import.last)
+    assert_redirected_to dashboard_path
 
     follow_redirect!
     assert_match /Import started/i, flash[:notice]
